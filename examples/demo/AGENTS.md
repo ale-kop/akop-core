@@ -1,0 +1,54 @@
+# Demo App — Agent Guidelines
+
+A fictitious Laravel app used to demonstrate the **PPR** method. This file is
+read by every agent at the start of a session: it holds only what applies
+everywhere, plus the map to everything else.
+
+## PPR — where knowledge lives
+
+Every piece of guidance belongs to exactly one of three kinds. They differ in
+how long they live and in what makes an agent read them:
+
+| kind | holds | lives | read when | folder |
+|---|---|---|---|---|
+| **Rules** | how the code *is* | as long as the code | you touch a file it covers | `ppr/rules/` |
+| **Processes** | how we *do* something that repeats | until we decide otherwise | you are about to do that thing | `ppr/processes/` |
+| **Progress** | one piece of work with a start and an end | until it ships, then `done/` | someone asks to work on it | `ppr/progress/` |
+
+One fact, one home. Never copy a rule into this file or into a generated file:
+edit the canonical file under `ppr/` and run the sync (`npx ppr sync`). Keeping this
+structure right is itself a process: `ppr/processes/maintain-ppr/`.
+
+The map below is GENERATED from the files' own frontmatter. Before acting,
+find the lines that match what you are about to touch or do, and read those
+files first. Claude Code loads rules by itself; other agents must follow the map.
+
+<!-- ppr:map:start -->
+### Rules — read before touching these files
+
+- `ppr/rules/blade-components.md` — Blade views: use the x-forms components, never raw controls. Files: `resources/views/**/*.blade.php`
+- `ppr/rules/deploy-envoy.md` — Deploy script: root stays out of the app's folder. Files: `Envoy.blade.php`
+- `ppr/rules/mcp-server.md` — MCP server: the tools, the bearer tokens, what a token may read. Files: `app/Mcp/**`, `app/Models/McpToken.php`, …
+
+### Processes — read before doing this
+
+`ppr/processes/<name>/SKILL.md`, loaded as skills by every agent here: `finish-spec`, `git-flow`, `maintain-ppr`.
+
+### Progress — open work
+
+- `ppr/progress/mcp-write-tools.md` — **in progress — phase 2 of 3**
+<!-- ppr:map:end -->
+
+## Language
+
+Code, comments, commit messages and everything under `ppr/` are in English.
+Text the end user reads on screen stays in Portuguese (PT-BR).
+
+## Conventions
+
+- Thin controllers; logic in Services, single-purpose Actions with constructor DI.
+- Validate every input in a Form Request, with array rule notation.
+- Every mutating action is authorized by a Policy.
+- `env()` only inside `config/*.php`.
+- Every outbound HTTP call sets an explicit timeout.
+- Never `dd()` committed, never raw queries, never heavy logic in Blade.

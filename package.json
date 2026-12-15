@@ -1,0 +1,33 @@
+{
+  "name": "ppr",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Rules, Processes, Progress: one source of agent guidance under ppr/, every coding agent's own format generated from it and checked.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "ppr": "bin/ppr.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "templates",
+    "SPEC.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "picomatch": "^4.0.2",
+    "yaml": "^2.6.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/picomatch": "^3.0.1",
+    "typescript": "^5.7.2"
+  }
+}

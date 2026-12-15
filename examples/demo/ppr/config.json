@@ -1,0 +1,17 @@
+{
+    "command": "node ../../bin/ppr.js",
+    "rule_targets": [
+        "cursor",
+        "copilot",
+        "antigravity",
+        "windsurf",
+        "kiro"
+    ],
+    "links": {
+        ".claude/rules": "ppr/rules",
+        ".clinerules": "ppr/rules",
+        ".claude/skills": "ppr/processes",
+        ".agents/skills": "ppr/processes",
+        ".github/skills": "ppr/processes"
+    }
+}
