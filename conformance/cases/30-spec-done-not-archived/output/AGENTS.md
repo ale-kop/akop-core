@@ -15,6 +15,7 @@ Read the map before acting.
 
 - `ppr/progress/finished.md` — **Done**
 - `ppr/progress/open.md` — **implemented (all phases); open: one question**
+- `ppr/progress/paused.md` — **on hold — waiting for the vendor's API**
 - `ppr/progress/search.md` — **in progress**
 <!-- ppr:map:end -->
 

@@ -1,6 +1,6 @@
 {
   "name": "@alekop/ppr",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Rules, Processes, Progress: one source of agent guidance under ppr/, every coding agent's own format generated from it and checked.",
   "license": "MIT",
   "repository": {

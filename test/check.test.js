@@ -89,10 +89,13 @@ test('a spec whose status is unknown, or done but not archived', () => {
     put(root, 'ppr/progress/shipped.md', '# Shipped\n\nStatus: shipped yesterday\n');
     put(root, 'ppr/progress/finished.md', '# Finished\n\nStatus: **Done** · revision 3\n');
     put(root, 'ppr/progress/open.md', '# Open\n\nStatus: **implemented (all phases); open: one question**\n');
+    put(root, 'ppr/progress/paused.md', '# Paused\n\nStatus: **On hold — waiting for the vendor** · revision 4\n');
+    put(root, 'ppr/progress/holding.md', '# Holding\n\nStatus: onhold\n');
     const codes = check(root).map((problem) => `${problem.code} ${problem.path}`);
     assert.ok(codes.includes('spec-status-unknown ppr/progress/shipped.md'), codes.join('\n'));
+    assert.ok(codes.includes('spec-status-unknown ppr/progress/holding.md'), codes.join('\n'));
     assert.ok(codes.includes('spec-done-not-archived ppr/progress/finished.md'), codes.join('\n'));
-    assert.ok(!codes.some((code) => code.endsWith('open.md')), codes.join('\n'));
+    assert.ok(!codes.some((code) => code.endsWith('open.md') || code.endsWith('paused.md')), codes.join('\n'));
 });
 
 test('sync repairs what check reports', () => {

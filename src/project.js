@@ -15,8 +15,9 @@ export const SKILL_DESCRIPTION_MAX = 1024; // the Agent Skills format's own limi
 export const SKILL_KEYS = ['name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools'];
 
 // What a spec's Status starts with. `done` belongs in ppr/progress/done/; an
-// `implemented` spec with open questions is a legitimate state, and stays.
-export const SPEC_STATUSES = ['draft', 'in progress', 'implemented', 'done'];
+// `implemented` spec with open questions is a legitimate state, and stays; an
+// `on hold` spec was paused by a person, and stays listed until it moves again.
+export const SPEC_STATUSES = ['draft', 'in progress', 'on hold', 'implemented', 'done'];
 
 /** @type {Array<[RegExp, string]>} */
 export const HARNESS_ONLY_SYNTAX = [

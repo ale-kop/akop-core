@@ -1,6 +1,6 @@
 # PPR — the format
 
-Version 0.3 · 2026-12-15
+Version 0.4 · 2026-12-15
 
 PPR keeps a repository's guidance for coding agents in one place, `ppr/`,
 sorted by **what makes an agent read it**, and derives every agent's own
@@ -81,12 +81,16 @@ in the repository: it lives in that agent's user folder or in a plugin.
 - A spec is `ppr/progress/<name>.md`. One of its first six lines is
   `Status: <status>`; the text before a `·` is its status in the map.
 - The status starts, after any `*` or `_` and in any case, with one of
-  `draft`, `in progress`, `implemented`, `done`, followed by anything
-  (`**implemented (phases 0–3); open: the calibration** · revision 3`).
+  `draft`, `in progress`, `on hold`, `implemented`, `done`, followed by
+  anything (`**implemented (phases 0–3); open: the calibration** · revision 3`).
 - `done` belongs in `done/`: a spec outside it whose status is `done` is a
   problem. `implemented` is not: a spec whose phases shipped while a question
   is still open is a legitimate state, and closing it is a person's decision
   (or an agent's, following a process), not the tool's.
+- `on hold` is a spec a person paused, with work still left in it. It stays
+  outside `done/` and in the map, so whoever reads the map sees it stopped
+  rather than taking it for work under way; what follows the word says why
+  (`**on hold — waiting for the vendor's API**`).
 - A file whose name starts with `_` is a template, not a spec.
 - A finished spec moves to `ppr/progress/done/` and is no longer listed.
 
@@ -233,6 +237,8 @@ names its `glob`.
 | `skill-key-not-portable` | a skill frontmatter key outside the Agent Skills format |
 | `skill-harness-syntax` | a skill body using syntax only one agent expands |
 | `spec-no-status` | a spec without a Status line in its first six lines |
+| `spec-status-unknown` | a spec whose Status does not start with draft, in progress, on hold, implemented or done |
+| `spec-done-not-archived` | a spec whose Status is done, still outside ppr/progress/done/ |
 | `agents-missing` | AGENTS.md does not exist |
 | `map-markers-missing` | AGENTS.md lacks the map markers |
 | `file-missing` | a file sync would write does not exist (check) |

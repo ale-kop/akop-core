@@ -23,8 +23,9 @@ description: "Keeping the PPR structure right: where a new rule, process or spec
   repository: that agent's own user folder, or a plugin.
 - It is one piece of work with an end → a spec, `ppr/progress/<name>.md`,
   copied from `ppr/progress/_template.md`, whose first lines carry a
-  `Status:` line starting with `draft`, `in progress`, `implemented` or
-  `done`. When everything in it shipped and nothing in it is still open, move
+  `Status:` line starting with `draft`, `in progress`, `on hold`,
+  `implemented` or `done`. A spec someone paused is `on hold`, followed by
+  why. When everything in it shipped and nothing in it is still open, move
   it to `ppr/progress/done/`: the check refuses a `done` spec left outside.
 - It applies everywhere, always → a short line in `AGENTS.md`. Every byte
   there is paid by every session of every agent.

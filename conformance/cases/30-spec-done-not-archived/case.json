@@ -1,5 +1,5 @@
 {
-  "description": "A spec whose Status is done (bold and capitalised count) but still outside done/; an implemented spec with an open question is fine.",
+  "description": "A spec whose Status is done (bold and capitalised count) but still outside done/; an implemented spec with an open question, and a spec on hold, are fine.",
   "check": [
     {
       "code": "file-stale",

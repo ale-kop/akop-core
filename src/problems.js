@@ -26,7 +26,7 @@ export const CODES = {
     'skill-key-not-portable': 'a skill frontmatter key outside the Agent Skills format',
     'skill-harness-syntax': 'a skill body using syntax only one agent expands',
     'spec-no-status': 'a spec without a Status line in its first six lines',
-    'spec-status-unknown': 'a spec whose Status does not start with draft, in progress, implemented or done',
+    'spec-status-unknown': 'a spec whose Status does not start with draft, in progress, on hold, implemented or done',
     'spec-done-not-archived': 'a spec whose Status is done, still outside ppr/progress/done/',
     'agents-missing': 'AGENTS.md does not exist',
     'map-markers-missing': 'AGENTS.md lacks the map markers',
