@@ -1,0 +1,23 @@
+{
+  "description": "ppr/config.json that is not valid JSON stops everything else.",
+  "check": [
+    {
+      "code": "config-invalid",
+      "path": "ppr/config.json"
+    }
+  ],
+  "sync": [
+    {
+      "code": "config-invalid",
+      "path": "ppr/config.json"
+    }
+  ],
+  "removed": [],
+  "links": {},
+  "after": [
+    {
+      "code": "config-invalid",
+      "path": "ppr/config.json"
+    }
+  ]
+}

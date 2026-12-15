@@ -39,5 +39,5 @@ test('init keeps what exists and appends to an existing AGENTS.md', () => {
 });
 
 test('init refuses an agent it does not know', () => {
-    assert.match(init({ root: empty(), agents: ['claud'], log: quiet }).problems[0], /unknown agent/);
+    assert.equal(init({ root: empty(), agents: ['claud'], log: quiet }).problems[0].code, 'init-unknown-agent');
 });

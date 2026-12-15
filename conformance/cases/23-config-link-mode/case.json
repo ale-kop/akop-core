@@ -1,0 +1,27 @@
+{
+  "description": "link_mode must be symlink or copy.",
+  "check": [
+    {
+      "code": "config-link-mode",
+      "path": "ppr/config.json"
+    },
+    {
+      "code": "file-stale",
+      "path": "AGENTS.md"
+    }
+  ],
+  "sync": [
+    {
+      "code": "config-link-mode",
+      "path": "ppr/config.json"
+    }
+  ],
+  "removed": [],
+  "links": {},
+  "after": [
+    {
+      "code": "config-link-mode",
+      "path": "ppr/config.json"
+    }
+  ]
+}

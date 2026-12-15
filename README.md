@@ -21,10 +21,13 @@ to a tag.
 
 ```sh
 cd your-project
-npx --yes github:ale-kop/ppr#v0.1.0 init --agents claude,codex,antigravity
-npx --yes github:ale-kop/ppr#v0.1.0 sync     # after any change under ppr/
-npx --yes github:ale-kop/ppr#v0.1.0 check    # in the test suite or CI: exit 1 on drift
+npx --yes github:ale-kop/ppr#v0.2.0 init --agents claude,codex,antigravity
+npx --yes github:ale-kop/ppr#v0.2.0 sync     # after any change under ppr/
+npx --yes github:ale-kop/ppr#v0.2.0 check    # in the test suite or CI: exit 1 on drift
+npx --yes github:ale-kop/ppr#v0.2.0 match "app/**/*.php"   # which files a glob covers
 ```
+
+Add `--json` for one JSON object with stable problem codes (SPEC.md §10, §11).
 
 Or from a clone (faster, no network): `node <clone>/bin/ppr.js check`.
 
@@ -43,6 +46,17 @@ antigravity, gemini, cursor, copilot, windsurf, kiro, cline.
   format, or with syntax only Claude Code expands
 - a spec without a `Status:` line
 - a stale, missing or orphan generated file; a missing or wrong link
+
+## Conformance
+
+`conformance/` is the format's test suite, for any implementation in any
+language: glob vectors, most observed in Claude Code, and small projects with
+what `check` and `sync` must report, write, delete and link. It drives the
+implementation only through its command line:
+
+```sh
+node conformance/run.js -- node bin/ppr.js   # or -- ./your-implementation
+```
 
 ## Develop
 

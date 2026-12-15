@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseFrontmatter } from './frontmatter.js';
+import { problem } from './problems.js';
 import { TARGETS } from './targets.js';
 
 export const RULE_DESCRIPTION_MAX = 300;
@@ -24,6 +25,7 @@ export const HARNESS_ONLY_SYNTAX = [
  * @typedef {import('./targets.js').Rule} Rule
  * @typedef {import('./map.js').Process} Process
  * @typedef {import('./map.js').Spec} Spec
+ * @typedef {import('./problems.js').Problem} Problem
  * @typedef {{
  *   ruleTargets: string[],
  *   links: Record<string, string>,
@@ -51,7 +53,7 @@ export function findRoot(from) {
 
 /**
  * @param {string} root
- * @param {string[]} problems
+ * @param {Problem[]} problems
  * @returns {Config | null}
  */
 export function loadConfig(root, problems) {
@@ -61,7 +63,21 @@ export function loadConfig(root, problems) {
     try {
         raw = JSON.parse(fs.readFileSync(file, 'utf8'));
     } catch {
-        problems.push(`ppr/config.json: ${fs.existsSync(file) ? 'not valid JSON' : 'missing — run ppr init'}`);
+        problems.push(fs.existsSync(file)
+            ? problem('config-invalid', 'ppr/config.json', 'ppr/config.json: not valid JSON')
+            : problem('config-missing', 'ppr/config.json', 'ppr/config.json: missing — run ppr init'));
+
+        return null;
+    }
+
+    const isObject = (/** @type {unknown} */ value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+
+    if (!isObject(raw)
+        || (raw.rule_targets !== undefined && !(Array.isArray(raw.rule_targets) && raw.rule_targets.every((/** @type {unknown} */ t) => typeof t === 'string')))
+        || (raw.links !== undefined && !(isObject(raw.links) && Object.values(raw.links).every((t) => typeof t === 'string')))
+        || (raw.command !== undefined && typeof raw.command !== 'string')) {
+        problems.push(problem('config-invalid', 'ppr/config.json',
+            'ppr/config.json: rule_targets must be a list of names, links a map of path to folder, command a string'));
 
         return null;
     }
@@ -75,12 +91,14 @@ export function loadConfig(root, problems) {
 
     for (const target of config.ruleTargets) {
         if (!(target in TARGETS)) {
-            problems.push(`ppr/config.json: unknown rule target "${target}" (known: ${Object.keys(TARGETS).join(', ')})`);
+            problems.push(problem('config-unknown-target', 'ppr/config.json',
+                `ppr/config.json: unknown rule target "${target}" (known: ${Object.keys(TARGETS).join(', ')})`));
         }
     }
 
     if (!['symlink', 'copy'].includes(config.linkMode)) {
-        problems.push(`ppr/config.json: link_mode must be "symlink" or "copy", not "${config.linkMode}"`);
+        problems.push(problem('config-link-mode', 'ppr/config.json',
+            `ppr/config.json: link_mode must be "symlink" or "copy", not "${config.linkMode}"`));
     }
 
     config.ruleTargets = config.ruleTargets.filter((/** @type {string} */ target) => target in TARGETS);
@@ -103,22 +121,22 @@ function sortedEntries(dir, keep) {
 /**
  * @param {string} file
  * @param {Record<string, unknown>} front
- * @param {string[]} problems
+ * @param {Problem[]} problems
  * @param {number} max
  */
 function requireDescription(file, front, problems, max) {
     const description = front.description;
 
     if (typeof description !== 'string' || description.trim() === '') {
-        problems.push(`${file}: no description — it is the trigger an agent decides on`);
+        problems.push(problem('description-missing', file, `${file}: no description — it is the trigger an agent decides on`));
     } else if ([...description].length > max) {
-        problems.push(`${file}: description over ${max} characters — every session pays for it`);
+        problems.push(problem('description-too-long', file, `${file}: description over ${max} characters — every session pays for it`));
     }
 }
 
 /**
  * @param {string} root
- * @param {string[]} problems
+ * @param {Problem[]} problems
  * @returns {Rule[]}
  */
 export function loadRules(root, problems) {
@@ -131,7 +149,7 @@ export function loadRules(root, problems) {
         const { front, body, error } = parseFrontmatter(fs.readFileSync(path.join(dir, name), 'utf8'));
 
         if (error) {
-            problems.push(`${file}: ${error}`);
+            problems.push(problem('frontmatter-invalid', file, `${file}: ${error}`));
 
             continue;
         }
@@ -142,13 +160,13 @@ export function loadRules(root, problems) {
         // ppr/rules that is never what was meant, so it is refused rather than
         // paid for.
         if (!Array.isArray(paths) || !paths.length) {
-            problems.push(`${file}: no paths — a rule here must say which files bring it up`);
+            problems.push(problem('rule-no-paths', file, `${file}: no paths — a rule here must say which files bring it up`));
 
             continue;
         }
 
         if (!paths.every((glob) => typeof glob === 'string' && glob.trim() !== '')) {
-            problems.push(`${file}: every entry of paths must be a glob string`);
+            problems.push(problem('rule-paths-invalid', file, `${file}: every entry of paths must be a glob string`));
 
             continue;
         }
@@ -168,7 +186,7 @@ export function loadRules(root, problems) {
 
 /**
  * @param {string} root
- * @param {string[]} problems
+ * @param {Problem[]} problems
  * @returns {Process[]}
  */
 export function loadProcesses(root, problems) {
@@ -180,7 +198,7 @@ export function loadProcesses(root, problems) {
         const file = `ppr/processes/${folder}/SKILL.md`;
 
         if (!fs.existsSync(path.join(root, file))) {
-            problems.push(`ppr/processes/${folder}/: no SKILL.md`);
+            problems.push(problem('skill-no-file', `ppr/processes/${folder}`, `ppr/processes/${folder}/: no SKILL.md`));
 
             continue;
         }
@@ -188,22 +206,24 @@ export function loadProcesses(root, problems) {
         const { front, body, error } = parseFrontmatter(fs.readFileSync(path.join(root, file), 'utf8'));
 
         if (error) {
-            problems.push(`${file}: ${error}`);
+            problems.push(problem('frontmatter-invalid', file, `${file}: ${error}`));
 
             continue;
         }
 
         if (front.name !== folder) {
-            problems.push(`${file}: name must equal the folder name (${folder}) — several agents refuse it otherwise`);
+            problems.push(problem('skill-name-mismatch', file,
+                `${file}: name must equal the folder name (${folder}) — several agents refuse it otherwise`));
         }
 
         for (const key of Object.keys(front).filter((key) => !SKILL_KEYS.includes(key))) {
-            problems.push(`${file}: frontmatter key "${key}" is not in the Agent Skills format — only one agent reads it; keep processes agnostic`);
+            problems.push(problem('skill-key-not-portable', file,
+                `${file}: frontmatter key "${key}" is not in the Agent Skills format — only one agent reads it; keep processes agnostic`));
         }
 
         for (const [pattern, why] of HARNESS_ONLY_SYNTAX) {
             if (pattern.test(body)) {
-                problems.push(`${file}: uses ${why}`);
+                problems.push(problem('skill-harness-syntax', file, `${file}: uses ${why}`));
             }
         }
 
@@ -218,7 +238,7 @@ export function loadProcesses(root, problems) {
  * Specs still in progress: ppr/progress/*.md, minus done/ and _templates.
  *
  * @param {string} root
- * @param {string[]} problems
+ * @param {Problem[]} problems
  * @returns {Spec[]}
  */
 export function loadOpenSpecs(root, problems) {
@@ -236,7 +256,7 @@ export function loadOpenSpecs(root, problems) {
         const match = /^Status:\s*(.+)$/m.exec(head);
 
         if (!match) {
-            problems.push(`${file}: no Status line in its first lines — nobody can tell where it stands`);
+            problems.push(problem('spec-no-status', file, `${file}: no Status line in its first lines — nobody can tell where it stands`));
 
             continue;
         }
@@ -264,6 +284,16 @@ function walk(root, prefix = '') {
 
         return [relative];
     });
+}
+
+/**
+ * The folders this tool writes or links: every target's, and every link of
+ * the config. Their files never count as the project's own.
+ *
+ * @param {Config | null} config
+ */
+export function ownedPaths(config) {
+    return [...Object.values(TARGETS).map((target) => target.dir), ...Object.keys(config?.links ?? {})];
 }
 
 /**

@@ -1,0 +1,27 @@
+{
+  "description": "A folder in ppr/processes without SKILL.md.",
+  "check": [
+    {
+      "code": "file-stale",
+      "path": "AGENTS.md"
+    },
+    {
+      "code": "skill-no-file",
+      "path": "ppr/processes/empty"
+    }
+  ],
+  "sync": [
+    {
+      "code": "skill-no-file",
+      "path": "ppr/processes/empty"
+    }
+  ],
+  "removed": [],
+  "links": {},
+  "after": [
+    {
+      "code": "skill-no-file",
+      "path": "ppr/processes/empty"
+    }
+  ]
+}

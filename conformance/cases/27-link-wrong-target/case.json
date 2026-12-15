@@ -1,0 +1,24 @@
+{
+  "description": "A link pointing elsewhere is replaced by the right one.",
+  "setup": {
+    "links": {
+      ".claude/rules": "../elsewhere"
+    }
+  },
+  "check": [
+    {
+      "code": "file-stale",
+      "path": "AGENTS.md"
+    },
+    {
+      "code": "link-wrong",
+      "path": ".claude/rules"
+    }
+  ],
+  "sync": [],
+  "removed": [],
+  "links": {
+    ".claude/rules": "../ppr/rules"
+  },
+  "after": []
+}

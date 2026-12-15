@@ -1,0 +1,6 @@
+{
+    "rule_targets": [],
+    "links": {
+        ".claude/skills": "ppr/processes"
+    }
+}

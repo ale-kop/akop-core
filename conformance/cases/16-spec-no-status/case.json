@@ -1,0 +1,27 @@
+{
+  "description": "A spec without a Status line in its first six lines: refused and not listed.",
+  "check": [
+    {
+      "code": "file-stale",
+      "path": "AGENTS.md"
+    },
+    {
+      "code": "spec-no-status",
+      "path": "ppr/progress/late.md"
+    }
+  ],
+  "sync": [
+    {
+      "code": "spec-no-status",
+      "path": "ppr/progress/late.md"
+    }
+  ],
+  "removed": [],
+  "links": {},
+  "after": [
+    {
+      "code": "spec-no-status",
+      "path": "ppr/progress/late.md"
+    }
+  ]
+}

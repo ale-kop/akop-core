@@ -1,0 +1,14 @@
+{
+    "rule_targets": [
+        "cursor",
+        "copilot",
+        "antigravity",
+        "windsurf",
+        "kiro"
+    ],
+    "links": {
+        ".claude/rules": "ppr/rules",
+        ".claude/skills": "ppr/processes",
+        ".agents/skills": "ppr/processes"
+    }
+}

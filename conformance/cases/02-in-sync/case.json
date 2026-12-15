@@ -1,0 +1,19 @@
+{
+  "description": "A project already in sync: check finds nothing and sync writes nothing.",
+  "setup": {
+    "links": {
+      ".agents/skills": "../ppr/processes",
+      ".claude/rules": "../ppr/rules",
+      ".claude/skills": "../ppr/processes"
+    }
+  },
+  "check": [],
+  "sync": [],
+  "removed": [],
+  "links": {
+    ".agents/skills": "../ppr/processes",
+    ".claude/rules": "../ppr/rules",
+    ".claude/skills": "../ppr/processes"
+  },
+  "after": []
+}

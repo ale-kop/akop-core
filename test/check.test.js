@@ -7,10 +7,11 @@ import { test } from 'node:test';
 import { check, demoCopy, edit, PACKAGE, put, write } from './helpers.js';
 
 /**
- * @param {string[]} problems
+ * @param {import('../src/problems.js').Problem[]} problems
  * @param {RegExp} pattern
  */
-const has = (problems, pattern) => assert.ok(problems.some((problem) => pattern.test(problem)), problems.join('\n') || '(no problems)');
+const has = (problems, pattern) => assert.ok(problems.some((problem) => pattern.test(problem.message)),
+    problems.map((problem) => problem.message).join('\n') || '(no problems)');
 
 test('the demo is in sync', () => {
     assert.deepEqual(check(demoCopy()), []);
@@ -30,15 +31,15 @@ test('a glob with no "/" that agents would read differently', () => {
 });
 
 test('a bare file name that exists only at the top is fine', () => {
-    assert.deepEqual(check(demoCopy()).filter((problem) => problem.includes('Envoy.blade.php')), []);
+    assert.deepEqual(check(demoCopy()).filter((problem) => problem.message.includes('Envoy.blade.php')), []);
 });
 
 test('a renamed rule leaves orphans and missing copies', () => {
     const root = demoCopy();
     fs.renameSync(path.join(root, 'ppr/rules/deploy-envoy.md'), path.join(root, 'ppr/rules/deploy.md'));
     const problems = check(root);
-    assert.equal(problems.filter((problem) => problem.includes('orphan')).length, 5);
-    assert.equal(problems.filter((problem) => /deploy\.(md|mdc|instructions\.md) is missing/.test(problem)).length, 5);
+    assert.equal(problems.filter((problem) => problem.code === 'file-orphan').length, 5);
+    assert.equal(problems.filter((problem) => problem.code === 'file-missing' && /\/deploy\./.test(problem.path)).length, 5);
     has(problems, /AGENTS\.md is stale/);
 });
 

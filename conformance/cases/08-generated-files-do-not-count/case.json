@@ -1,0 +1,38 @@
+{
+  "description": "Files in a target's folder or behind a configured link are the tool's own: a glob that matches only them matches nothing.",
+  "check": [
+    {
+      "code": "file-missing",
+      "path": ".cursor/rules/cursor-only.mdc"
+    },
+    {
+      "code": "file-missing",
+      "path": ".cursor/rules/http.mdc"
+    },
+    {
+      "code": "file-stale",
+      "path": "AGENTS.md"
+    },
+    {
+      "code": "rule-glob-no-match",
+      "path": "ppr/rules/cursor-only.md",
+      "glob": ".cursor/rules/*.mdc"
+    }
+  ],
+  "sync": [
+    {
+      "code": "rule-glob-no-match",
+      "path": "ppr/rules/cursor-only.md",
+      "glob": ".cursor/rules/*.mdc"
+    }
+  ],
+  "removed": [],
+  "links": {},
+  "after": [
+    {
+      "code": "rule-glob-no-match",
+      "path": "ppr/rules/cursor-only.md",
+      "glob": ".cursor/rules/*.mdc"
+    }
+  ]
+}

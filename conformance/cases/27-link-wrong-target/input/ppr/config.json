@@ -1,0 +1,6 @@
+{
+    "rule_targets": [],
+    "links": {
+        ".claude/rules": "ppr/rules"
+    }
+}

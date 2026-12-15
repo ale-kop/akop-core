@@ -1,0 +1,30 @@
+{
+  "description": "A glob that matches no file: the rule would never load, so check and sync both refuse it.",
+  "check": [
+    {
+      "code": "file-stale",
+      "path": "AGENTS.md"
+    },
+    {
+      "code": "rule-glob-no-match",
+      "path": "ppr/rules/gone.md",
+      "glob": "src/legacy/**"
+    }
+  ],
+  "sync": [
+    {
+      "code": "rule-glob-no-match",
+      "path": "ppr/rules/gone.md",
+      "glob": "src/legacy/**"
+    }
+  ],
+  "removed": [],
+  "links": {},
+  "after": [
+    {
+      "code": "rule-glob-no-match",
+      "path": "ppr/rules/gone.md",
+      "glob": "src/legacy/**"
+    }
+  ]
+}

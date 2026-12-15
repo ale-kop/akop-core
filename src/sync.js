@@ -3,20 +3,23 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { isBare, matchesAnchored, matchesAnyDepth } from './globs.js';
 import { renderMap, withMap, MAP_END, MAP_START } from './map.js';
-import { loadConfig, loadOpenSpecs, loadProcesses, loadRules, projectFiles } from './project.js';
+import { problem } from './problems.js';
+import { loadConfig, loadOpenSpecs, loadProcesses, loadRules, ownedPaths, projectFiles } from './project.js';
 import { GENERATED_PATTERN, renderRule, TARGETS } from './targets.js';
 
 const COPY_MARKER = '.ppr-copy';
+
+/** @typedef {import('./problems.js').Problem} Problem */
 
 /**
  * Bring every agent's files in line with ppr/, or with `check` change nothing
  * and report what is stale, broken or missing.
  *
  * @param {{ root: string, check: boolean, log?: (line: string) => void }} options
- * @returns {{ problems: string[] }}
+ * @returns {{ problems: Problem[] }}
  */
 export function sync({ root, check, log = () => {} }) {
-    /** @type {string[]} */
+    /** @type {Problem[]} */
     const problems = [];
     const config = loadConfig(root, problems);
 
@@ -31,15 +34,15 @@ export function sync({ root, check, log = () => {} }) {
 
     // --- The canonical files' globs -----------------------------------------
 
-    const generatedDirs = [...Object.values(TARGETS).map((target) => target.dir), ...Object.keys(config.links)];
-    const files = projectFiles(root, generatedDirs);
+    const files = projectFiles(root, ownedPaths(config));
 
     for (const rule of rules) {
         for (const glob of rule.paths) {
             const matches = files.filter(matchesAnyDepth(glob));
 
             if (!matches.length) {
-                problems.push(`${rule.file}: path "${glob}" matches no file — a rule that never loads fails silently`);
+                problems.push(problem('rule-glob-no-match', rule.file,
+                    `${rule.file}: path "${glob}" matches no file — a rule that never loads fails silently`, { glob }));
 
                 continue;
             }
@@ -48,9 +51,10 @@ export function sync({ root, check, log = () => {} }) {
                 const atRoot = files.filter(matchesAnchored(glob)).length;
 
                 if (atRoot !== matches.length) {
-                    problems.push(`${rule.file}: path "${glob}" has no "/", and agents read that differently — `
+                    problems.push(problem('rule-glob-ambiguous', rule.file,
+                        `${rule.file}: path "${glob}" has no "/", and agents read that differently — `
                         + `Claude Code matches it at any depth (${matches.length} files), an agent that anchors globs `
-                        + `at the project root matches ${atRoot}. Write "**/${glob}" for any depth, or name the folder`);
+                        + `at the project root matches ${atRoot}. Write "**/${glob}" for any depth, or name the folder`, { glob }));
                 }
             }
         }
@@ -74,9 +78,9 @@ export function sync({ root, check, log = () => {} }) {
     const updated = agents === null ? null : withMap(agents, renderMap(rules, processes, specs));
 
     if (agents === null) {
-        problems.push('AGENTS.md: missing — run ppr init');
+        problems.push(problem('agents-missing', 'AGENTS.md', 'AGENTS.md: missing — run ppr init'));
     } else if (updated === null) {
-        problems.push(`AGENTS.md: the map markers are missing (${MAP_START} … ${MAP_END})`);
+        problems.push(problem('map-markers-missing', 'AGENTS.md', `AGENTS.md: the map markers are missing (${MAP_START} … ${MAP_END})`));
     } else {
         expected.set('AGENTS.md', updated);
     }
@@ -92,7 +96,9 @@ export function sync({ root, check, log = () => {} }) {
         }
 
         if (check) {
-            problems.push(`${file} is ${current === null ? 'missing' : 'stale'} — ${rerun}`);
+            problems.push(current === null
+                ? problem('file-missing', file, `${file} is missing — ${rerun}`)
+                : problem('file-stale', file, `${file} is stale — ${rerun}`));
 
             continue;
         }
@@ -120,7 +126,7 @@ export function sync({ root, check, log = () => {} }) {
             }
 
             if (check) {
-                problems.push(`${file} is an orphan generated file — ${rerun}`);
+                problems.push(problem('file-orphan', file, `${file} is an orphan generated file — ${rerun}`));
             } else {
                 fs.unlinkSync(path.join(dir, entry.name));
                 log(`removed ${file}`);
@@ -132,10 +138,10 @@ export function sync({ root, check, log = () => {} }) {
 
     for (const [link, source] of Object.entries(config.links)) {
         const syncLink = config.linkMode === 'copy' ? syncCopy : syncSymlink;
-        const problem = syncLink(root, link, source, check, log);
+        const found = syncLink(root, link, source, check, log);
 
-        if (problem) {
-            problems.push(problem.replace('{rerun}', rerun));
+        if (found) {
+            problems.push({ ...found, message: found.message.replace('{rerun}', rerun) });
         }
     }
 
@@ -159,7 +165,7 @@ function lstat(file) {
  * @param {string} source
  * @param {boolean} check
  * @param {(line: string) => void} log
- * @returns {string | null}
+ * @returns {Problem | null}
  */
 function syncSymlink(root, link, source, check, log) {
     const absolute = path.join(root, link);
@@ -171,11 +177,11 @@ function syncSymlink(root, link, source, check, log) {
     }
 
     if (check) {
-        return `${link} should be a link to ${source} — {rerun}`;
+        return problem('link-wrong', link, `${link} should be a link to ${source} — {rerun}`);
     }
 
     if (stat && !stat.isSymbolicLink()) {
-        return `${link} exists and is not a link — move its content under ${source}, then sync again`;
+        return problem('link-blocked', link, `${link} exists and is not a link — move its content under ${source}, then sync again`);
     }
 
     fs.mkdirSync(path.dirname(absolute), { recursive: true });
@@ -189,8 +195,8 @@ function syncSymlink(root, link, source, check, log) {
     } catch (error) {
         const code = /** @type {NodeJS.ErrnoException} */ (error).code;
 
-        return `${link}: cannot create a link here (${code}) — on Windows without symbolic-link rights, `
-            + 'set "link_mode": "copy" in ppr/config.json';
+        return problem('link-failed', link, `${link}: cannot create a link here (${code}) — on Windows without `
+            + 'symbolic-link rights, set "link_mode": "copy" in ppr/config.json');
     }
 
     log(`linked  ${link} -> ${relative}`);
@@ -208,7 +214,7 @@ function syncSymlink(root, link, source, check, log) {
  * @param {string} source
  * @param {boolean} check
  * @param {(line: string) => void} log
- * @returns {string | null}
+ * @returns {Problem | null}
  */
 function syncCopy(root, link, source, check, log) {
     const absolute = path.join(root, link);
@@ -220,11 +226,11 @@ function syncCopy(root, link, source, check, log) {
     }
 
     if (check) {
-        return `${link} should be a copy of ${source} — {rerun}`;
+        return problem('link-wrong', link, `${link} should be a copy of ${source} — {rerun}`);
     }
 
     if (stat && !stat.isSymbolicLink() && !marked) {
-        return `${link} exists and is not a copy made by ppr — move its content under ${source}, then sync again`;
+        return problem('link-blocked', link, `${link} exists and is not a copy made by ppr — move its content under ${source}, then sync again`);
     }
 
     if (stat?.isSymbolicLink()) {

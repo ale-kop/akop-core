@@ -1,0 +1,23 @@
+{
+  "description": "Without ppr/config.json there is no project to check.",
+  "check": [
+    {
+      "code": "config-missing",
+      "path": "ppr/config.json"
+    }
+  ],
+  "sync": [
+    {
+      "code": "config-missing",
+      "path": "ppr/config.json"
+    }
+  ],
+  "removed": [],
+  "links": {},
+  "after": [
+    {
+      "code": "config-missing",
+      "path": "ppr/config.json"
+    }
+  ]
+}

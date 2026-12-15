@@ -1,0 +1,31 @@
+{
+  "description": "An unknown rule target is reported; the known ones still sync.",
+  "check": [
+    {
+      "code": "config-unknown-target",
+      "path": "ppr/config.json"
+    },
+    {
+      "code": "file-missing",
+      "path": ".cursor/rules/http.mdc"
+    },
+    {
+      "code": "file-stale",
+      "path": "AGENTS.md"
+    }
+  ],
+  "sync": [
+    {
+      "code": "config-unknown-target",
+      "path": "ppr/config.json"
+    }
+  ],
+  "removed": [],
+  "links": {},
+  "after": [
+    {
+      "code": "config-unknown-target",
+      "path": "ppr/config.json"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "description": "AGENTS.md without the markers: the map has nowhere to go, and the file is left alone.",
+  "check": [
+    {
+      "code": "map-markers-missing",
+      "path": "AGENTS.md"
+    }
+  ],
+  "sync": [
+    {
+      "code": "map-markers-missing",
+      "path": "AGENTS.md"
+    }
+  ],
+  "removed": [],
+  "links": {},
+  "after": [
+    {
+      "code": "map-markers-missing",
+      "path": "AGENTS.md"
+    }
+  ]
+}

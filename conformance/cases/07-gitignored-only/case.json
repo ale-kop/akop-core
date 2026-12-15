@@ -1,0 +1,35 @@
+{
+  "description": "A glob whose only match is ignored by .gitignore matches nothing.",
+  "setup": {
+    "files": {
+      ".gitignore": "secrets/\n"
+    }
+  },
+  "check": [
+    {
+      "code": "file-stale",
+      "path": "AGENTS.md"
+    },
+    {
+      "code": "rule-glob-no-match",
+      "path": "ppr/rules/secrets.md",
+      "glob": "secrets/**"
+    }
+  ],
+  "sync": [
+    {
+      "code": "rule-glob-no-match",
+      "path": "ppr/rules/secrets.md",
+      "glob": "secrets/**"
+    }
+  ],
+  "removed": [],
+  "links": {},
+  "after": [
+    {
+      "code": "rule-glob-no-match",
+      "path": "ppr/rules/secrets.md",
+      "glob": "secrets/**"
+    }
+  ]
+}

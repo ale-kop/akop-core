@@ -1,6 +1,6 @@
 {
   "name": "ppr",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Rules, Processes, Progress: one source of agent guidance under ppr/, every coding agent's own format generated from it and checked.",
   "license": "MIT",

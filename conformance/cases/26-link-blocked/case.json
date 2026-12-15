@@ -1,0 +1,27 @@
+{
+  "description": "A real folder where a link should be: check reports it, sync refuses to replace it and touches nothing.",
+  "check": [
+    {
+      "code": "file-stale",
+      "path": "AGENTS.md"
+    },
+    {
+      "code": "link-wrong",
+      "path": ".claude/skills"
+    }
+  ],
+  "sync": [
+    {
+      "code": "link-blocked",
+      "path": ".claude/skills"
+    }
+  ],
+  "removed": [],
+  "links": {},
+  "after": [
+    {
+      "code": "link-wrong",
+      "path": ".claude/skills"
+    }
+  ]
+}

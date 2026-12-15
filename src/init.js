@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { problem } from './problems.js';
 
 const TEMPLATES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'templates');
 
@@ -48,13 +49,13 @@ export const AGENTS = {
  * Create the PPR skeleton without overwriting anything that exists.
  *
  * @param {{ root: string, agents: string[], log: (line: string) => void }} options
- * @returns {{ problems: string[] }}
+ * @returns {{ problems: import('./problems.js').Problem[] }}
  */
 export function init({ root, agents, log }) {
     const unknown = agents.filter((agent) => !(agent in AGENTS));
 
     if (unknown.length) {
-        return { problems: [`unknown agent(s): ${unknown.join(', ')} (known: ${Object.keys(AGENTS).join(', ')})`] };
+        return { problems: [problem('init-unknown-agent', '', `unknown agent(s): ${unknown.join(', ')} (known: ${Object.keys(AGENTS).join(', ')})`)] };
     }
 
     const targets = [...new Set(agents.flatMap((agent) => AGENTS[agent].targets ?? []))];

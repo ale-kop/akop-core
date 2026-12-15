@@ -1,0 +1,31 @@
+{
+  "description": "A rule without paths would load into every session: refused, and left out of the map and the targets.",
+  "check": [
+    {
+      "code": "file-missing",
+      "path": ".cursor/rules/http.mdc"
+    },
+    {
+      "code": "file-stale",
+      "path": "AGENTS.md"
+    },
+    {
+      "code": "rule-no-paths",
+      "path": "ppr/rules/always.md"
+    }
+  ],
+  "sync": [
+    {
+      "code": "rule-no-paths",
+      "path": "ppr/rules/always.md"
+    }
+  ],
+  "removed": [],
+  "links": {},
+  "after": [
+    {
+      "code": "rule-no-paths",
+      "path": "ppr/rules/always.md"
+    }
+  ]
+}

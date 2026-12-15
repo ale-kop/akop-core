@@ -1,0 +1,49 @@
+{
+  "description": "A project whose ppr/ was just written: every generated file and link is missing, and one sync makes it whole.",
+  "check": [
+    {
+      "code": "file-missing",
+      "path": ".agents/rules/http.md"
+    },
+    {
+      "code": "file-missing",
+      "path": ".cursor/rules/http.mdc"
+    },
+    {
+      "code": "file-missing",
+      "path": ".github/instructions/http.instructions.md"
+    },
+    {
+      "code": "file-missing",
+      "path": ".kiro/steering/http.md"
+    },
+    {
+      "code": "file-missing",
+      "path": ".windsurf/rules/http.md"
+    },
+    {
+      "code": "file-stale",
+      "path": "AGENTS.md"
+    },
+    {
+      "code": "link-wrong",
+      "path": ".agents/skills"
+    },
+    {
+      "code": "link-wrong",
+      "path": ".claude/rules"
+    },
+    {
+      "code": "link-wrong",
+      "path": ".claude/skills"
+    }
+  ],
+  "sync": [],
+  "removed": [],
+  "links": {
+    ".agents/skills": "../ppr/processes",
+    ".claude/rules": "../ppr/rules",
+    ".claude/skills": "../ppr/processes"
+  },
+  "after": []
+}

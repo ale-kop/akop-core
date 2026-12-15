@@ -1,0 +1,30 @@
+{
+  "description": "A glob without '/' that matches a file only below the root is read differently by different agents; one that names a file at the root only is fine.",
+  "check": [
+    {
+      "code": "file-stale",
+      "path": "AGENTS.md"
+    },
+    {
+      "code": "rule-glob-ambiguous",
+      "path": "ppr/rules/logs.md",
+      "glob": "*.log"
+    }
+  ],
+  "sync": [
+    {
+      "code": "rule-glob-ambiguous",
+      "path": "ppr/rules/logs.md",
+      "glob": "*.log"
+    }
+  ],
+  "removed": [],
+  "links": {},
+  "after": [
+    {
+      "code": "rule-glob-ambiguous",
+      "path": "ppr/rules/logs.md",
+      "glob": "*.log"
+    }
+  ]
+}

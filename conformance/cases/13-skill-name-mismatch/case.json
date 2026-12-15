@@ -1,0 +1,27 @@
+{
+  "description": "A skill's name must equal its folder.",
+  "check": [
+    {
+      "code": "file-stale",
+      "path": "AGENTS.md"
+    },
+    {
+      "code": "skill-name-mismatch",
+      "path": "ppr/processes/deploy/SKILL.md"
+    }
+  ],
+  "sync": [
+    {
+      "code": "skill-name-mismatch",
+      "path": "ppr/processes/deploy/SKILL.md"
+    }
+  ],
+  "removed": [],
+  "links": {},
+  "after": [
+    {
+      "code": "skill-name-mismatch",
+      "path": "ppr/processes/deploy/SKILL.md"
+    }
+  ]
+}
