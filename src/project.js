@@ -14,6 +14,10 @@ export const SKILL_DESCRIPTION_MAX = 1024; // the Agent Skills format's own limi
 // free of the syntax one harness expands and the others show as literal text.
 export const SKILL_KEYS = ['name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools'];
 
+// What a spec's Status starts with. `done` belongs in ppr/progress/done/; an
+// `implemented` spec with open questions is a legitimate state, and stays.
+export const SPEC_STATUSES = ['draft', 'in progress', 'implemented', 'done'];
+
 /** @type {Array<[RegExp, string]>} */
 export const HARNESS_ONLY_SYNTAX = [
     [/\$ARGUMENTS\b/, '$ARGUMENTS (Claude Code substitutes it; other agents read the literal word — describe the request in words instead)'],
@@ -86,7 +90,7 @@ export function loadConfig(root, problems) {
         ruleTargets: raw.rule_targets ?? [],
         links: raw.links ?? {},
         linkMode: raw.link_mode ?? 'symlink',
-        command: raw.command ?? 'npx ppr',
+        command: raw.command ?? 'npx --yes @alekop/ppr',
     };
 
     for (const target of config.ruleTargets) {
@@ -261,7 +265,18 @@ export function loadOpenSpecs(root, problems) {
             continue;
         }
 
-        specs.push({ file, status: match[1].split('·')[0].trim() });
+        const status = match[1].split('·')[0].trim();
+        const word = SPEC_STATUSES.find((known) => new RegExp(`^${known}\\b`).test(status.replace(/^[*_\s]+/, '').toLowerCase()));
+
+        if (word === undefined) {
+            problems.push(problem('spec-status-unknown', file,
+                `${file}: Status "${status}" does not start with ${SPEC_STATUSES.join(', ')} — nobody can tell where it stands`));
+        } else if (word === 'done') {
+            problems.push(problem('spec-done-not-archived', file,
+                `${file}: Status says done, so it belongs in ppr/progress/done/ — move it there (the finish process)`));
+        }
+
+        specs.push({ file, status });
     }
 
     return specs;

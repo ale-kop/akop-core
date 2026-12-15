@@ -1,0 +1,27 @@
+{
+  "description": "A spec whose Status is done (bold and capitalised count) but still outside done/; an implemented spec with an open question is fine.",
+  "check": [
+    {
+      "code": "file-stale",
+      "path": "AGENTS.md"
+    },
+    {
+      "code": "spec-done-not-archived",
+      "path": "ppr/progress/finished.md"
+    }
+  ],
+  "sync": [
+    {
+      "code": "spec-done-not-archived",
+      "path": "ppr/progress/finished.md"
+    }
+  ],
+  "removed": [],
+  "links": {},
+  "after": [
+    {
+      "code": "spec-done-not-archived",
+      "path": "ppr/progress/finished.md"
+    }
+  ]
+}

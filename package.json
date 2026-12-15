@@ -1,9 +1,28 @@
 {
-  "name": "ppr",
-  "version": "0.2.0",
-  "private": true,
+  "name": "@alekop/ppr",
+  "version": "0.3.0",
   "description": "Rules, Processes, Progress: one source of agent guidance under ppr/, every coding agent's own format generated from it and checked.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ale-kop/ppr.git"
+  },
+  "homepage": "https://github.com/ale-kop/ppr#readme",
+  "bugs": {
+    "url": "https://github.com/ale-kop/ppr/issues"
+  },
+  "keywords": [
+    "agents",
+    "AGENTS.md",
+    "claude-code",
+    "codex",
+    "antigravity",
+    "cursor",
+    "copilot",
+    "rules",
+    "skills",
+    "coding-agents"
+  ],
   "type": "module",
   "bin": {
     "ppr": "bin/ppr.js"
@@ -29,5 +48,8 @@
     "@types/node": "^22.10.0",
     "@types/picomatch": "^3.0.1",
     "typescript": "^5.7.2"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

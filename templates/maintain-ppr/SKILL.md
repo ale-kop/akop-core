@@ -23,14 +23,16 @@ description: "Keeping the PPR structure right: where a new rule, process or spec
   repository: that agent's own user folder, or a plugin.
 - It is one piece of work with an end → a spec, `ppr/progress/<name>.md`,
   copied from `ppr/progress/_template.md`, whose first lines carry a
-  `Status:` line. When it ships, move it to `ppr/progress/done/`.
+  `Status:` line starting with `draft`, `in progress`, `implemented` or
+  `done`. When everything in it shipped and nothing in it is still open, move
+  it to `ppr/progress/done/`: the check refuses a `done` spec left outside.
 - It applies everywhere, always → a short line in `AGENTS.md`. Every byte
   there is paid by every session of every agent.
 
 ## After any change
 
 Run the sync: the command is `command` in `ppr/config.json` followed by
-`sync` (`npx ppr sync` unless the project says otherwise). It rewrites the map
+`sync` (`npx @alekop/ppr sync` unless the project says otherwise). It rewrites the map
 in `AGENTS.md`, every enabled agent's generated rule files, and the links.
 Then the same command with `check` must pass; run it in the test suite or CI.
 Never edit a generated file: it says so at the top, and the next sync

@@ -1,6 +1,6 @@
 # PPR — the format
 
-Version 0.2 · 2026-12-15
+Version 0.3 · 2026-12-15
 
 PPR keeps a repository's guidance for coding agents in one place, `ppr/`,
 sorted by **what makes an agent read it**, and derives every agent's own
@@ -80,6 +80,13 @@ in the repository: it lives in that agent's user folder or in a plugin.
 
 - A spec is `ppr/progress/<name>.md`. One of its first six lines is
   `Status: <status>`; the text before a `·` is its status in the map.
+- The status starts, after any `*` or `_` and in any case, with one of
+  `draft`, `in progress`, `implemented`, `done`, followed by anything
+  (`**implemented (phases 0–3); open: the calibration** · revision 3`).
+- `done` belongs in `done/`: a spec outside it whose status is `done` is a
+  problem. `implemented` is not: a spec whose phases shipped while a question
+  is still open is a legitimate state, and closing it is a person's decision
+  (or an agent's, following a process), not the tool's.
 - A file whose name starts with `_` is a template, not a spec.
 - A finished spec moves to `ppr/progress/done/` and is no longer listed.
 

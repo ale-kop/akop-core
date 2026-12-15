@@ -16,16 +16,19 @@ format is in [SPEC.md](SPEC.md); `examples/demo` is a project that uses it.
 
 ## Use
 
-Node 20 or later. Not on the npm registry yet: npx runs it from GitHub, pinned
-to a tag.
+Node 20 or later. On npm as `@alekop/ppr`; the command is `ppr`.
 
 ```sh
 cd your-project
-npx --yes github:ale-kop/ppr#v0.2.0 init --agents claude,codex,antigravity
-npx --yes github:ale-kop/ppr#v0.2.0 sync     # after any change under ppr/
-npx --yes github:ale-kop/ppr#v0.2.0 check    # in the test suite or CI: exit 1 on drift
-npx --yes github:ale-kop/ppr#v0.2.0 match "app/**/*.php"   # which files a glob covers
+npx --yes @alekop/ppr@0.3.0 init --agents claude,codex,antigravity
+npx --yes @alekop/ppr@0.3.0 sync     # after any change under ppr/
+npx --yes @alekop/ppr@0.3.0 check    # in the test suite or CI: exit 1 on drift
+npx --yes @alekop/ppr@0.3.0 match "app/**/*.php"   # which files a glob covers
 ```
+
+`init` writes that pinned command into `ppr/config.json` (`command`), and every
+message names it. A new version can change what is generated, so moving to
+one is a commit of its own: change the version there, sync, commit.
 
 Add `--json` for one JSON object with stable problem codes (SPEC.md §10, §11).
 
@@ -44,7 +47,9 @@ antigravity, gemini, cursor, copilot, windsurf, kiro, cline.
 - frontmatter that is not valid YAML (agents drop the file)
 - a skill whose `name` is not its folder, with keys outside the Agent Skills
   format, or with syntax only Claude Code expands
-- a spec without a `Status:` line
+- a spec without a `Status:` line, with a status that does not start with
+  `draft`, `in progress`, `implemented` or `done`, or `done` but outside
+  `ppr/progress/done/`
 - a stale, missing or orphan generated file; a missing or wrong link
 
 ## Conformance

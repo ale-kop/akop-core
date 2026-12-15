@@ -4,7 +4,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { problem } from './problems.js';
 
-const TEMPLATES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'templates');
+const PACKAGE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const TEMPLATES = path.join(PACKAGE, 'templates');
+const { name, version } = JSON.parse(fs.readFileSync(path.join(PACKAGE, 'package.json'), 'utf8'));
 
 /**
  * What each agent needs: generated rule files (`targets`, see targets.js)
@@ -79,7 +81,10 @@ export function init({ root, agents, log }) {
     /** @param {string} name */
     const template = (name) => fs.readFileSync(path.join(TEMPLATES, name), 'utf8');
 
-    create('ppr/config.json', `${JSON.stringify({ rule_targets: targets, links }, null, 4)}\n`);
+    // Pinned to the version that wrote it: a new version can change what is
+    // generated, so moving to it is a commit of its own.
+    const command = `npx --yes ${name}@${version}`;
+    create('ppr/config.json', `${JSON.stringify({ command, rule_targets: targets, links }, null, 4)}\n`);
     create('ppr/rules/.gitkeep', '');
     create('ppr/processes/maintain-ppr/SKILL.md', template('maintain-ppr/SKILL.md'));
     create('ppr/progress/_template.md', template('_template.md'));

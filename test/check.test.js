@@ -84,6 +84,17 @@ test('a spec without a Status line', () => {
     has(check(root), /new-thing\.md: no Status line/);
 });
 
+test('a spec whose status is unknown, or done but not archived', () => {
+    const root = demoCopy();
+    put(root, 'ppr/progress/shipped.md', '# Shipped\n\nStatus: shipped yesterday\n');
+    put(root, 'ppr/progress/finished.md', '# Finished\n\nStatus: **Done** · revision 3\n');
+    put(root, 'ppr/progress/open.md', '# Open\n\nStatus: **implemented (all phases); open: one question**\n');
+    const codes = check(root).map((problem) => `${problem.code} ${problem.path}`);
+    assert.ok(codes.includes('spec-status-unknown ppr/progress/shipped.md'), codes.join('\n'));
+    assert.ok(codes.includes('spec-done-not-archived ppr/progress/finished.md'), codes.join('\n'));
+    assert.ok(!codes.some((code) => code.endsWith('open.md')), codes.join('\n'));
+});
+
 test('sync repairs what check reports', () => {
     const root = demoCopy();
     fs.rmSync(path.join(root, '.kiro/steering/mcp-server.md'));
