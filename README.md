@@ -1,81 +1,78 @@
-# ppr
+# AKOP Core
 
-**Rules, Processes, Progress** for coding agents. One source of guidance
-under `ppr/`, sorted by what makes an agent read it; every agent's own format
-generated from it; a check that fails when anything drifts.
+`akop-core`: **Rules, Processes, Progress** (PPR) for coding agents: Claude Code, Codex and
+Gemini/Antigravity. One source of guidance under `ppr/`, sorted by what makes
+an agent read it, and a check that fails when anything drifts.
 
-- **Rules** (`ppr/rules/*.md`, with `paths:`) — how the code is; read when a
+- **Rules** (`ppr/rules/*.md`, with `paths:`): how the code is. Read when a
   file they cover is touched.
-- **Processes** (`ppr/processes/*/SKILL.md`) — how we do something that
-  repeats; read as skills by every agent.
-- **Progress** (`ppr/progress/*.md`, with `Status:`) — one piece of work with
-  an end; opened before any change, however small, so an agent with no
-  session behind it knows where the work stands; listed until it moves to
-  `done/`.
+- **Processes** (`ppr/processes/*/SKILL.md`): how we do something that
+  repeats. Every agent reads them as skills.
+- **Progress** (`ppr/progress/*.md`, with `Status:`): one piece of work with
+  an end. Opened before any change, so an agent with no session behind it
+  knows where the work stands. Listed until it moves to `done/`.
 
-`AGENTS.md` keeps what applies always, plus a generated map to the rest. The
-format is in [SPEC.md](SPEC.md); `examples/demo` is a project that uses it.
+`AGENTS.md` keeps what applies always, plus a generated map to the rest.
 
-## Use
+## It is two skills
 
-Node 20 or later. On npm as `@alekop/ppr`; the command is `ppr`.
-
-```sh
-cd your-project
-npx --yes @alekop/ppr@0.6.0 init --agents claude,codex,antigravity
-npx --yes @alekop/ppr@0.6.0 sync     # after any change under ppr/
-npx --yes @alekop/ppr@0.6.0 check    # in the test suite or CI: exit 1 on drift
-npx --yes @alekop/ppr@0.6.0 match "app/**/*.php"   # which files a glob covers
+```
+skills/maintain-ppr/   where a piece of guidance goes, and the sync
+  scripts/ppr.mjs      sync, check, init; Node 20+, no dependencies
+  agents-section.md    the PPR section init adds to AGENTS.md
+skills/write-spec/     opening a spec from template.md, and keeping its Status true
 ```
 
-`init` writes that pinned command into `ppr/config.json` (`command`), and every
-message names it. It also installs two processes: `maintain-ppr` (where a
-piece of guidance goes, and the sync) and `write-spec` (opening a spec from
-the template beside it). A new version can change what is generated, so moving to
-one is a commit of its own: change the version there, sync, commit.
+Set up a project from its root:
 
-Add `--json` for one JSON object with stable problem codes (SPEC.md §10, §11).
+```sh
+node /path/to/akop-core/skills/maintain-ppr/scripts/ppr.mjs init
+```
 
-Or from a clone (faster, no network): `node <clone>/bin/ppr.js check`.
+That copies both skills into `ppr/processes/`, so the project carries its own
+copy and needs nothing installed. From then on:
 
-Set `"command"` in `ppr/config.json` to however your project runs it, so its
-messages name the right command. Agents known to `init`: claude, codex,
-antigravity, gemini, cursor, copilot, windsurf, kiro, cline.
+```sh
+node ppr/processes/maintain-ppr/scripts/ppr.mjs sync    # after any change under ppr/
+node ppr/processes/maintain-ppr/scripts/ppr.mjs check   # in the test suite or CI: exit 1 on drift
+```
+
+## Which agent reads what
+
+| agent | entry | rules | processes |
+|---|---|---|---|
+| Claude Code | `CLAUDE.md` with `@AGENTS.md` | `.claude/rules` → `ppr/rules`, loaded by `paths` | `.claude/skills` → `ppr/processes` |
+| Codex | `AGENTS.md` | the map | `.agents/skills` → `ppr/processes` |
+| Gemini CLI | `AGENTS.md`, through `.gemini/settings.json` | the map | `.agents/skills` → `ppr/processes` |
+| Antigravity | `AGENTS.md` | `.agents/rules/`, generated (`trigger: glob`) | `.agents/skills` → `ppr/processes` |
+
+The arrows are symbolic links. The only generated files are the map between
+`<!-- ppr:map:start -->` and `<!-- ppr:map:end -->` in `AGENTS.md`, and
+Antigravity's copy of each rule. A rule over 12,000 characters, which
+Antigravity cuts without a word, becomes a pointer to the canonical file.
 
 ## What the check refuses
 
-- a rule without `paths`, or whose glob matches no file (a rule that never
-  loads fails silently)
+- a rule without `paths`, or with a glob that matches no file (a rule that
+  never loads fails silently)
 - a glob without a `/` that matches different files at any depth than at the
-  root (Claude Code and other agents read it differently)
-- frontmatter that is not valid YAML (agents drop the file)
+  root (Claude Code matches it at any depth, other agents at the root)
+- frontmatter an agent cannot parse
 - a skill whose `name` is not its folder, with keys outside the Agent Skills
   format, or with syntax only Claude Code expands
 - a spec without a `Status:` line, with a status that does not start with
   `draft`, `in progress`, `on hold`, `implemented` or `done`, or `done` but
   outside `ppr/progress/done/`
-- a stale, missing or orphan generated file; a missing or wrong link
+- a stale or missing generated file, an orphan one, a missing or wrong link
 
-## Conformance
-
-`conformance/` is the format's test suite, for any implementation in any
-language: glob vectors, most observed in Claude Code, and small projects with
-what `check` and `sync` must report, write, delete and link. It drives the
-implementation only through its command line:
-
-```sh
-node conformance/run.js -- node bin/ppr.js   # or -- ./your-implementation
-```
+Globs match the way Claude Code was observed to match them:
+`test/globs.json` lists the cases.
 
 ## Develop
 
 ```sh
-npm install
-npm test
-npm run typecheck
-PPR_PARITY_REPO=/path/to/a/project/using/ppr/sync.php npm test   # parity with the PHP predecessor
+node --test test/*.test.mjs
 ```
 
-JavaScript checked by TypeScript (JSDoc), so it runs from a clone or a local
-folder with no build step. Globs go through picomatch, matched the way Claude
-Code was observed to match them (`src/globs.js`, `test/globs.test.js`).
+`examples/demo` is a project that uses it. `docs/akop-core.html` explains the
+flow with diagrams (in Portuguese).

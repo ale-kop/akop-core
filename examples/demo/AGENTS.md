@@ -16,7 +16,7 @@ how long they live and in what makes an agent read them:
 | **Progress** | one piece of work with a start and an end | until it ships, then `done/` | before any change, and to know where work stands | `ppr/progress/` |
 
 One fact, one home. Never copy a rule into this file or into a generated file:
-edit the canonical file under `ppr/` and run the sync (`npx ppr sync`). Keeping this
+edit the canonical file under `ppr/` and run the sync (`node ppr/processes/maintain-ppr/scripts/ppr.mjs sync`). Keeping this
 structure right is itself a process: `ppr/processes/maintain-ppr/`.
 
 **Code first.** Read the code a task touches before any rule: a rule holds what

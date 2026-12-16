@@ -1,7 +1,0 @@
-{
-    "rule_targets": [],
-    "links": {
-        ".agents/skills": "ppr/processes"
-    },
-    "link_mode": "copy"
-}

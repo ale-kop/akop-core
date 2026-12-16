@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AKOP Core: como funciona</title>
+<style>
+:root{
+  --navy:#0B2545; --blue:#134074; --mid:#1E6FD9; --sky:#8DB8F2;
+  --soft:#EEF4FC; --line:#C9DAF0; --ink:#0B1B33; --body:#33415C; --muted:#5E6E8C;
+  --orange:#E8701A; --orange-soft:#FFF1E5; --white:#FFFFFF;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--white);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.band{padding:clamp(36px,5vw,72px) max(5vw,18px)}
+.wrap{max-width:1120px;margin:0 auto}
+.alt{background:var(--soft)}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:800;letter-spacing:-.01em}
+h1{font-size:clamp(36px,5vw,58px)}
+h2{font-size:clamp(26px,3vw,36px);margin-bottom:14px;color:var(--navy)}
+h3{font-size:18px;margin-bottom:8px;color:var(--navy)}
+p{margin:0 0 12px;max-width:72ch;color:var(--body)}
+code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+.alt code{background:var(--white)}
+.kicker{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:10px}
+
+.hero{background:var(--navy);color:var(--white)}
+.hero p{color:#C8D8F0}
+.hero .lede{font-size:clamp(18px,2vw,21px);max-width:60ch;margin:18px 0 30px}
+.hero .lede b{color:#FFB36B;font-weight:700}
+.hero .kicker{color:#FFB36B}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+.stat{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);border-radius:14px;padding:16px 18px}
+.stat b{display:block;font-size:34px;line-height:1;color:var(--white)}
+.stat span{display:block;margin-top:8px;font-size:14px;color:#AFC4E4}
+.stat.hl{border-color:var(--orange);background:rgba(232,112,26,.12)}
+.stat.hl b{color:#FFB36B}
+
+.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:22px}
+.kind{background:var(--white);border:1px solid var(--line);border-top:5px solid var(--mid);border-radius:14px;padding:20px}
+.kind dl{margin:12px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px}
+.kind dt{color:var(--muted);font-weight:600}
+.kind dd{margin:0;color:var(--body)}
+.always{margin-top:18px;border-left:4px solid var(--orange);background:var(--orange-soft);border-radius:0 10px 10px 0;padding:12px 16px;max-width:none}
+.always p{margin:0;max-width:none}
+
+figure{margin:22px 0 0;background:var(--white);border:1px solid var(--line);border-radius:16px;padding:clamp(12px,2vw,24px);overflow-x:auto}
+figure svg{display:block;width:100%;height:auto;min-width:680px}
+figcaption{margin-top:12px;font-size:14px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;font-size:14px;color:var(--body)}
+.legend i{display:inline-block;width:26px;height:0;border-top:3px solid var(--mid);vertical-align:middle;margin-right:8px}
+.legend i.o{border-color:var(--orange)}
+.legend i.g{border-top:2px dashed var(--sky)}
+
+.box text{font-family:Inter,system-ui,sans-serif}
+
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;align-items:start}
+ul.refuse{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+ul.refuse li{position:relative;padding:12px 14px 12px 44px;background:var(--white);border:1px solid var(--line);border-radius:10px;color:var(--body)}
+ul.refuse li::before{content:"✕";position:absolute;left:14px;top:11px;width:20px;height:20px;border-radius:50%;background:var(--orange);color:var(--white);font-size:12px;font-weight:800;display:grid;place-items:center}
+ul.refuse li b{color:var(--ink)}
+
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0 0;background:var(--navy);color:#E3ECFA;border-radius:12px;padding:18px 20px;overflow-x:auto;font:14px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace}
+pre .c{color:#7F9CC6}
+pre .k{color:#FFB36B}
+
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:16px;background:var(--white);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--blue);color:var(--white);font-size:13px;font-weight:600;letter-spacing:.02em}
+td:first-child{font-weight:600;color:var(--navy)}
+td.now{color:var(--blue);font-weight:700}
+.scroll{overflow-x:auto}
+footer{background:var(--navy);color:#AFC4E4;font-size:14px}
+footer p{color:#AFC4E4;margin:0}
+</style>
+</head>
+<body>
+
+<section class="band hero">
+  <div class="wrap">
+    <span class="kicker">AKOP Core · akop-core</span>
+    <h1>Regras, Processos e Progresso<br>para agentes de código</h1>
+    <p class="lede">Uma única fonte de orientação em <code style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff">ppr/</code>, organizada pelo <b>motivo que faz um agente ler cada coisa</b>. Duas skills ensinam o método; um script sem dependências gera o que cada agente precisa e falha quando algo sai de sincronia.</p>
+    <div class="stats">
+      <div class="stat"><b>2</b><span>skills: <code style="background:none;border:0;color:#fff;padding:0">maintain-ppr</code> e <code style="background:none;border:0;color:#fff;padding:0">write-spec</code></span></div>
+      <div class="stat hl"><b>1</b><span>script em Node, sem dependências, sem rede</span></div>
+      <div class="stat"><b>4</b><span>agentes: Claude Code, Codex, Gemini CLI e Antigravity</span></div>
+      <div class="stat"><b>0</b><span>pacotes para instalar: o projeto carrega a própria cópia</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <span class="kicker">O método</span>
+    <h2>Três tipos, três pastas</h2>
+    <p>Toda orientação pertence a exatamente um tipo. Eles diferem em quanto tempo vivem e no que faz um agente abri-los. Um fato tem uma casa só: nada em <code>ppr/</code> é copiado à mão para outro lugar.</p>
+    <div class="kinds">
+      <div class="kind">
+        <h3>Rules</h3>
+        <p>Como o código <em>é</em>, naquilo que o código não diz sozinho: o porquê, as armadilhas, as decisões.</p>
+        <dl>
+          <dt>onde</dt><dd><code>ppr/rules/&lt;nome&gt;.md</code></dd>
+          <dt>lida quando</dt><dd>um arquivo coberto pelos <code>paths</code> é tocado</dd>
+          <dt>vive</dt><dd>enquanto o código viver</dd>
+        </dl>
+      </div>
+      <div class="kind">
+        <h3>Processes</h3>
+        <p>Como <em>fazemos</em> algo que se repete: entregar, abrir um spec, fazer deploy.</p>
+        <dl>
+          <dt>onde</dt><dd><code>ppr/processes/&lt;nome&gt;/SKILL.md</code></dd>
+          <dt>lido quando</dt><dd>se vai fazer aquilo; todo agente o lê como skill</dd>
+          <dt>vive</dt><dd>até decidirmos outra coisa</dd>
+        </dl>
+      </div>
+      <div class="kind">
+        <h3>Progress</h3>
+        <p>Um trabalho com fim: o spec. Diz onde o trabalho está, para quem chega sem a sessão anterior.</p>
+        <dl>
+          <dt>onde</dt><dd><code>ppr/progress/&lt;nome&gt;.md</code>, com <code>Status:</code></dd>
+          <dt>lido quando</dt><dd>antes de qualquer mudança, por menor que seja</dd>
+          <dt>vive</dt><dd>até ser entregue; depois vai para <code>done/</code></dd>
+        </dl>
+      </div>
+    </div>
+    <div class="always"><p><b>O que vale sempre, em todo lugar</b>, não é nenhum dos três: é uma linha curta no <code>AGENTS.md</code>, que todo agente lê no início de toda sessão. Cada byte ali é pago por todas as sessões.</p></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <span class="kicker">Quem lê o quê</span>
+    <h2>Uma fonte, quatro agentes</h2>
+    <p>Cada agente procura orientação num lugar diferente. Para o Claude Code e para as skills, links simbólicos apontam para <code>ppr/</code>. Só duas coisas são geradas: o <b>mapa</b> dentro do <code>AGENTS.md</code> e a cópia de cada regra para o Antigravity, que exige outro frontmatter.</p>
+    <figure>
+      <svg viewBox="0 0 1000 400" role="img" aria-labelledby="d1t d1d">
+        <title id="d1t">De onde cada agente lê</title>
+        <desc id="d1d">As três pastas de ppr chegam aos agentes por links simbólicos e por dois arquivos gerados: o mapa no AGENTS.md e as regras do Antigravity.</desc>
+        <defs>
+          <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1E6FD9"/></marker>
+          <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#E8701A"/></marker>
+          <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8DB8F2"/></marker>
+        </defs>
+        <g font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="700" fill="#5E6E8C" letter-spacing=".06em">
+          <text x="30" y="22">FONTE · VOCÊ EDITA</text>
+          <text x="370" y="22">O QUE OS AGENTES ENXERGAM</text>
+          <text x="730" y="22">AGENTES</text>
+        </g>
+
+        <!-- left to middle -->
+        <g fill="none" stroke-width="2.2">
+          <path d="M260 88 C315 88 315 63 366 63" stroke="#1E6FD9" marker-end="url(#ab)"/>
+          <path d="M260 178 C315 178 315 123 366 123" stroke="#1E6FD9" marker-end="url(#ab)"/>
+          <path d="M260 178 C315 178 315 183 366 183" stroke="#1E6FD9" marker-end="url(#ab)"/>
+          <path d="M260 88 C320 88 310 253 366 253" stroke="#E8701A" marker-end="url(#ao)"/>
+          <path d="M260 88 C325 88 305 323 366 323" stroke="#E8701A" marker-end="url(#ao)"/>
+          <path d="M260 178 C320 178 310 323 366 323" stroke="#E8701A"/>
+          <path d="M260 268 C315 268 315 323 366 323" stroke="#E8701A"/>
+        </g>
+        <!-- middle to right: each source enters its agent at its own height -->
+        <g fill="none" stroke="#8DB8F2" stroke-width="2" stroke-dasharray="6 5">
+          <path d="M640 63 C685 63 685 64 726 64" marker-end="url(#ag)"/>
+          <path d="M640 123 C690 123 680 76 726 76" marker-end="url(#ag)"/>
+          <path d="M640 323 C700 323 670 89 726 89" marker-end="url(#ag)"/>
+          <path d="M640 183 C690 183 680 156 726 156" marker-end="url(#ag)"/>
+          <path d="M640 323 C700 323 670 174 726 174" marker-end="url(#ag)"/>
+          <path d="M640 183 C690 183 680 246 726 246" marker-end="url(#ag)"/>
+          <path d="M640 323 C700 323 670 264 726 264" marker-end="url(#ag)"/>
+          <path d="M640 183 C700 183 670 333 726 333" marker-end="url(#ag)"/>
+          <path d="M640 253 C690 253 680 346 726 346" marker-end="url(#ag)"/>
+          <path d="M640 323 C690 323 680 359 726 359" marker-end="url(#ag)"/>
+        </g>
+
+        <g class="box" font-family="Inter,system-ui,sans-serif">
+          <!-- source -->
+          <rect x="30" y="60" width="230" height="56" rx="10" fill="#EEF4FC" stroke="#1E6FD9" stroke-width="1.5"/>
+          <text x="46" y="84" font-size="15" font-weight="700" fill="#0B2545">ppr/rules/*.md</text>
+          <text x="46" y="104" font-size="13" fill="#5E6E8C">como o código é · paths</text>
+          <rect x="30" y="150" width="230" height="56" rx="10" fill="#EEF4FC" stroke="#1E6FD9" stroke-width="1.5"/>
+          <text x="46" y="174" font-size="15" font-weight="700" fill="#0B2545">ppr/processes/*/SKILL.md</text>
+          <text x="46" y="194" font-size="13" fill="#5E6E8C">como fazemos · skills</text>
+          <rect x="30" y="240" width="230" height="56" rx="10" fill="#EEF4FC" stroke="#1E6FD9" stroke-width="1.5"/>
+          <text x="46" y="264" font-size="15" font-weight="700" fill="#0B2545">ppr/progress/*.md</text>
+          <text x="46" y="284" font-size="13" fill="#5E6E8C">specs · Status:</text>
+
+          <!-- what agents see -->
+          <rect x="370" y="40" width="270" height="46" rx="9" fill="#FFFFFF" stroke="#C9DAF0" stroke-width="1.5"/>
+          <text x="386" y="60" font-size="14" font-weight="700" fill="#0B2545">.claude/rules</text>
+          <text x="386" y="77" font-size="12" fill="#5E6E8C">link → ppr/rules</text>
+          <rect x="370" y="100" width="270" height="46" rx="9" fill="#FFFFFF" stroke="#C9DAF0" stroke-width="1.5"/>
+          <text x="386" y="120" font-size="14" font-weight="700" fill="#0B2545">.claude/skills</text>
+          <text x="386" y="137" font-size="12" fill="#5E6E8C">link → ppr/processes</text>
+          <rect x="370" y="160" width="270" height="46" rx="9" fill="#FFFFFF" stroke="#C9DAF0" stroke-width="1.5"/>
+          <text x="386" y="180" font-size="14" font-weight="700" fill="#0B2545">.agents/skills</text>
+          <text x="386" y="197" font-size="12" fill="#5E6E8C">link → ppr/processes</text>
+          <rect x="370" y="230" width="270" height="46" rx="9" fill="#FFF1E5" stroke="#E8701A" stroke-width="1.8"/>
+          <text x="386" y="250" font-size="14" font-weight="700" fill="#0B2545">.agents/rules/*.md</text>
+          <text x="386" y="267" font-size="12" fill="#9A4A0E">gerado · trigger: glob</text>
+          <rect x="370" y="300" width="270" height="46" rx="9" fill="#FFF1E5" stroke="#E8701A" stroke-width="1.8"/>
+          <text x="386" y="320" font-size="14" font-weight="700" fill="#0B2545">AGENTS.md · o mapa</text>
+          <text x="386" y="337" font-size="12" fill="#9A4A0E">gerado entre os marcadores</text>
+
+          <!-- agents -->
+          <rect x="730" y="50" width="240" height="50" rx="10" fill="#134074"/>
+          <text x="748" y="72" font-size="15" font-weight="700" fill="#FFFFFF">Claude Code</text>
+          <text x="748" y="90" font-size="12" fill="#C8D8F0">carrega a regra pelos paths</text>
+          <rect x="730" y="140" width="240" height="50" rx="10" fill="#134074"/>
+          <text x="748" y="162" font-size="15" font-weight="700" fill="#FFFFFF">Codex</text>
+          <text x="748" y="180" font-size="12" fill="#C8D8F0">segue o mapa</text>
+          <rect x="730" y="230" width="240" height="50" rx="10" fill="#134074"/>
+          <text x="748" y="252" font-size="15" font-weight="700" fill="#FFFFFF">Gemini CLI</text>
+          <text x="748" y="270" font-size="12" fill="#C8D8F0">segue o mapa · .gemini/settings.json</text>
+          <rect x="730" y="320" width="240" height="50" rx="10" fill="#134074"/>
+          <text x="748" y="342" font-size="15" font-weight="700" fill="#FFFFFF">Antigravity</text>
+          <text x="748" y="360" font-size="12" fill="#C8D8F0">regras geradas por glob</text>
+        </g>
+      </svg>
+      <div class="legend">
+        <span><i></i>link simbólico (sync cria e confere)</span>
+        <span><i class="o"></i>gerado pelo sync</span>
+        <span><i class="g"></i>o agente lê</span>
+      </div>
+      <figcaption>O Claude Code chega ao mapa pelo <code>CLAUDE.md</code>, que contém só <code>@AGENTS.md</code>. Uma regra com mais de 12.000 caracteres, que o Antigravity cortaria sem avisar, vira para ele um ponteiro para o arquivo canônico.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <span class="kicker">No dia a dia</span>
+    <h2>O fluxo de uma mudança</h2>
+    <p>Toda mudança, até uma correção de uma linha, começa num spec. O spec, não a sessão, diz onde o trabalho está: o próximo agente lê e continua.</p>
+    <figure>
+      <svg viewBox="0 0 1000 215" role="img" aria-labelledby="d2t d2d">
+        <title id="d2t">O fluxo de uma mudança</title>
+        <desc id="d2d">Achar ou abrir o spec, ler o código, mudar, atualizar regras e spec, rodar o sync e o check; se o check falhar, corrigir e sincronizar de novo.</desc>
+        <defs>
+          <marker id="fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#134074"/></marker>
+          <marker id="fo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#E8701A"/></marker>
+        </defs>
+        <g fill="none" stroke="#134074" stroke-width="2">
+          <path d="M160 75 L179 75" marker-end="url(#fb)"/>
+          <path d="M323 75 L342 75" marker-end="url(#fb)"/>
+          <path d="M486 75 L505 75" marker-end="url(#fb)"/>
+          <path d="M649 75 L668 75" marker-end="url(#fb)"/>
+          <path d="M812 75 L831 75" marker-end="url(#fb)"/>
+        </g>
+        <path d="M905 112 C905 168 742 168 742 116" fill="none" stroke="#E8701A" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#fo)"/>
+        <text x="823" y="190" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="600" fill="#9A4A0E">falhou: corrigir e sincronizar</text>
+        <g font-family="Inter,system-ui,sans-serif">
+          <rect x="20" y="40" width="140" height="70" rx="10" fill="#EEF4FC" stroke="#1E6FD9" stroke-width="1.5"/>
+          <text x="34" y="64" font-size="12" font-weight="700" fill="#1E6FD9">1</text>
+          <text x="48" y="64" font-size="15" font-weight="700" fill="#0B2545">Spec</text>
+          <text x="34" y="84" font-size="12" fill="#5E6E8C">achar ou abrir</text>
+          <text x="34" y="100" font-size="12" fill="#5E6E8C">(write-spec)</text>
+
+          <rect x="183" y="40" width="140" height="70" rx="10" fill="#EEF4FC" stroke="#1E6FD9" stroke-width="1.5"/>
+          <text x="197" y="64" font-size="12" font-weight="700" fill="#1E6FD9">2</text>
+          <text x="211" y="64" font-size="15" font-weight="700" fill="#0B2545">Ler</text>
+          <text x="197" y="84" font-size="12" fill="#5E6E8C">o código primeiro,</text>
+          <text x="197" y="100" font-size="12" fill="#5E6E8C">depois a regra</text>
+
+          <rect x="346" y="40" width="140" height="70" rx="10" fill="#EEF4FC" stroke="#1E6FD9" stroke-width="1.5"/>
+          <text x="360" y="64" font-size="12" font-weight="700" fill="#1E6FD9">3</text>
+          <text x="374" y="64" font-size="15" font-weight="700" fill="#0B2545">Mudar</text>
+          <text x="360" y="84" font-size="12" fill="#5E6E8C">e manter o Status</text>
+          <text x="360" y="100" font-size="12" fill="#5E6E8C">do spec verdadeiro</text>
+
+          <rect x="509" y="40" width="140" height="70" rx="10" fill="#EEF4FC" stroke="#1E6FD9" stroke-width="1.5"/>
+          <text x="523" y="64" font-size="12" font-weight="700" fill="#1E6FD9">4</text>
+          <text x="537" y="64" font-size="15" font-weight="700" fill="#0B2545">Orientar</text>
+          <text x="523" y="84" font-size="12" fill="#5E6E8C">aprendeu algo?</text>
+          <text x="523" y="100" font-size="12" fill="#5E6E8C">regra (maintain-ppr)</text>
+
+          <rect x="672" y="40" width="140" height="70" rx="10" fill="#FFF1E5" stroke="#E8701A" stroke-width="1.8"/>
+          <text x="686" y="64" font-size="12" font-weight="700" fill="#E8701A">5</text>
+          <text x="700" y="64" font-size="15" font-weight="700" fill="#0B2545">sync</text>
+          <text x="686" y="84" font-size="12" fill="#5E6E8C">mapa, regras do</text>
+          <text x="686" y="100" font-size="12" fill="#5E6E8C">Antigravity, links</text>
+
+          <rect x="835" y="40" width="140" height="70" rx="10" fill="#FFF1E5" stroke="#E8701A" stroke-width="1.8"/>
+          <text x="849" y="64" font-size="12" font-weight="700" fill="#E8701A">6</text>
+          <text x="863" y="64" font-size="15" font-weight="700" fill="#0B2545">check</text>
+          <text x="849" y="84" font-size="12" fill="#5E6E8C">nos testes ou no CI;</text>
+          <text x="849" y="100" font-size="12" fill="#5E6E8C">passou: commit</text>
+        </g>
+      </svg>
+      <figcaption>Os passos 5 e 6 são o único trabalho mecânico, e é por isso que existe um script. O resto é julgamento, e está nas duas skills.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <span class="kicker">Progress</span>
+    <h2>A vida de um spec</h2>
+    <p>A primeira palavra da linha <code>Status:</code> diz em que ponto o trabalho está, e o mapa mostra essa palavra. Quando tudo foi entregue e não resta pergunta aberta, o spec vai para <code>done/</code> e sai do mapa.</p>
+    <figure>
+      <svg viewBox="0 0 1000 230" role="img" aria-labelledby="d3t d3d">
+        <title id="d3t">Estados de um spec</title>
+        <desc id="d3d">draft, in progress, implemented e done; in progress pode ir para on hold e voltar; um spec done vai para ppr/progress/done.</desc>
+        <defs>
+          <marker id="sb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#134074"/></marker>
+          <marker id="so" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#E8701A"/></marker>
+        </defs>
+        <g font-family="Inter,system-ui,sans-serif">
+          <path d="M30 32 L30 24 L790 24 L790 32" fill="none" stroke="#8DB8F2" stroke-width="1.5"/>
+          <text x="410" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#5E6E8C" letter-spacing=".06em">LISTADOS NO MAPA DO AGENTS.md</text>
+
+          <g fill="none" stroke="#134074" stroke-width="2">
+            <path d="M190 65 L226 65" marker-end="url(#sb)"/>
+            <path d="M390 65 L426 65" marker-end="url(#sb)"/>
+            <path d="M590 65 L626 65" marker-end="url(#sb)"/>
+            <path d="M290 92 L290 141" marker-end="url(#sb)"/>
+            <path d="M330 143 L330 94" marker-end="url(#sb)"/>
+          </g>
+          <path d="M790 65 L816 65" fill="none" stroke="#E8701A" stroke-width="2.4" marker-end="url(#so)"/>
+          <text x="282" y="122" text-anchor="end" font-size="12" fill="#5E6E8C">pausar</text>
+          <text x="338" y="122" font-size="12" fill="#5E6E8C">retomar</text>
+
+          <rect x="30" y="40" width="160" height="50" rx="25" fill="#FFFFFF" stroke="#1E6FD9" stroke-width="1.5"/>
+          <text x="110" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#0B2545">draft</text>
+          <rect x="230" y="40" width="160" height="50" rx="25" fill="#1E6FD9"/>
+          <text x="310" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">in progress</text>
+          <rect x="430" y="40" width="160" height="50" rx="25" fill="#FFFFFF" stroke="#1E6FD9" stroke-width="1.5"/>
+          <text x="510" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#0B2545">implemented</text>
+          <rect x="630" y="40" width="160" height="50" rx="25" fill="#134074"/>
+          <text x="710" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">done</text>
+          <rect x="230" y="145" width="160" height="50" rx="25" fill="#FFFFFF" stroke="#8DB8F2" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <text x="310" y="175" text-anchor="middle" font-size="15" font-weight="700" fill="#134074">on hold</text>
+
+          <rect x="820" y="40" width="160" height="50" rx="10" fill="#FFF1E5" stroke="#E8701A" stroke-width="1.8"/>
+          <text x="900" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#0B2545">progress/done/</text>
+
+          <text x="510" y="114" text-anchor="middle" font-size="12" fill="#5E6E8C">fases entregues,</text>
+          <text x="510" y="130" text-anchor="middle" font-size="12" fill="#5E6E8C">ainda há pergunta aberta</text>
+          <text x="900" y="114" text-anchor="middle" font-size="12" fill="#9A4A0E">sai do mapa;</text>
+          <text x="900" y="130" text-anchor="middle" font-size="12" fill="#9A4A0E">done fora daqui é erro</text>
+          <text x="310" y="215" text-anchor="middle" font-size="12" fill="#5E6E8C">alguém pausou; o motivo vem depois da palavra</text>
+        </g>
+      </svg>
+      <figcaption>Exemplo de linha: <code>Status: **implemented (fases 0–3); aberto: a calibração** · revisão 3</code>. O check recusa um spec sem essa linha, com uma palavra fora da lista ou com <code>done</code> fora de <code>done/</code>.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap grid2">
+    <div>
+      <span class="kicker">O check</span>
+      <h2>O que falha em silêncio, ele recusa</h2>
+      <p>Um agente não avisa quando uma regra nunca carrega ou quando descarta um arquivo que não conseguiu ler. O check avisa, e sai com código 1.</p>
+      <ul class="refuse">
+        <li><b>Regra sem <code>paths</code></b>, ou com um glob que não casa com nenhum arquivo: uma regra que nunca carrega.</li>
+        <li><b>Glob sem <code>/</code></b> que casa com arquivos diferentes em qualquer profundidade e só na raiz: o Claude Code e os outros discordam.</li>
+        <li><b>Frontmatter</b> que um agente não consegue ler: ele descarta o arquivo inteiro.</li>
+        <li><b>Skill</b> cujo <code>name</code> não é a pasta, com chaves fora do formato Agent Skills, ou com sintaxe que só o Claude Code expande.</li>
+        <li><b>Spec</b> sem <code>Status:</code>, com status desconhecido, ou <code>done</code> fora de <code>done/</code>.</li>
+        <li><b>Arquivo gerado</b> desatualizado, faltando ou órfão, e <b>link</b> faltando ou apontando para outro lugar.</li>
+      </ul>
+    </div>
+    <div>
+      <span class="kicker">Começar</span>
+      <h2>Três comandos</h2>
+      <p>O <code>init</code> copia as duas skills para <code>ppr/processes/</code>. Depois disso o projeto carrega a própria cópia do script e não precisa de nada instalado.</p>
+<pre><span class="c"># uma vez, na raiz do projeto</span>
+node <span class="k">/caminho/akop-core</span>/skills/maintain-ppr/scripts/ppr.mjs <span class="k">init</span>
+
+<span class="c"># depois de qualquer mudança em ppr/</span>
+node ppr/processes/maintain-ppr/scripts/ppr.mjs <span class="k">sync</span>
+
+<span class="c"># nos testes ou no CI: exit 1 se algo divergir</span>
+node ppr/processes/maintain-ppr/scripts/ppr.mjs <span class="k">check</span></pre>
+      <p style="margin-top:16px">O <code>init</code> nunca sobrescreve um arquivo que já existe. Ele cria o <code>CLAUDE.md</code> com <code>@AGENTS.md</code>, o <code>.gemini/settings.json</code> e a seção do PPR com o mapa no <code>AGENTS.md</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <span class="kicker">Antes e depois</span>
+    <h2>De ferramenta a skill</h2>
+    <p>Os experimentos mostraram que o ganho vinha do método: o mapa aponta o spec certo, a skill é chamada, a regra traz a armadilha. O código só precisa fazer a parte mecânica.</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th></th><th>até a versão 0.6 (pacote npm)</th><th>AKOP Core</th></tr></thead>
+      <tbody>
+        <tr><td>Como se instala</td><td><code>npx @alekop/ppr</code>, fixado numa versão</td><td class="now">copiado para dentro do projeto pelo <code>init</code></td></tr>
+        <tr><td>Dependências</td><td>picomatch, yaml</td><td class="now">nenhuma</td></tr>
+        <tr><td>Agentes</td><td>9, com <code>ppr/config.json</code></td><td class="now">4, sem configuração</td></tr>
+        <tr><td>Especificação</td><td>SPEC formal e suíte de conformidade (483 arquivos no repositório)</td><td class="now">README e testes (cerca de 35 arquivos)</td></tr>
+        <tr><td>Arquivos gerados</td><td>regras em 5 formatos, mais o mapa</td><td class="now">regras do Antigravity, mais o mapa</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap"><p>AKOP Core · Rules, Processes, Progress para Claude Code, Codex, Gemini CLI e Antigravity.</p></div>
+</footer>
+
+</body>
+</html>

@@ -15,4 +15,4 @@ description: "Closing a spec whose every phase has shipped: move it to ppr/progr
 
 4. Update every reference to the old path (rules, other specs, README). Leave
    migrations that already ran in production untouched.
-5. Run the sync (`npx ppr sync`), so the map's "Open work" list drops the spec.
+5. Run the sync (`maintain-ppr`), so the map's "Open work" list drops the spec.

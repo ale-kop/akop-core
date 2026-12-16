@@ -1,0 +1,42 @@
+{
+  "about": "How a rule's paths glob matches a project file (README, 'What the check refuses'). 'observed': Claude Code 2.1.347 loaded the rule, or did not, when that file was read, on 2026-12-15, each negative with a positive control. 'spec': what follows from the observed rules, not observed itself.",
+  "vectors": [
+    { "glob": "src/**/*.{ts,tsx}", "file": "src/a/b.tsx", "match": true, "source": "observed" },
+    { "glob": "src/**/*.{ts,tsx}", "file": "src/b.ts", "match": true, "source": "spec" },
+    { "glob": "src/**/*.{ts,tsx}", "file": "src/a/b.js", "match": false, "source": "spec" },
+
+    { "glob": "*.txt", "file": "deep/x.txt", "match": true, "source": "observed" },
+    { "glob": "*.txt", "file": "x.txt", "match": true, "source": "spec" },
+    { "glob": "*.txt", "file": "deep/x.md", "match": false, "source": "spec" },
+
+    { "glob": "**/*.txt", "file": "deep/x.txt", "match": true, "source": "observed" },
+    { "glob": "**/*.yml", "file": ".hidden/a.yml", "match": true, "source": "observed" },
+    { "glob": "**/*.rst", "file": "notes.rst", "match": true, "source": "observed" },
+    { "glob": "**/*.rst", "file": "a/b/c/notes.rst", "match": true, "source": "spec" },
+
+    { "glob": "nothing/**/*.md", "file": "deep/x.txt", "match": false, "source": "observed" },
+    { "glob": "src/a/b.tsx", "file": "src/a/b.tsx", "match": true, "source": "observed" },
+
+    { "glob": "app/*.php", "file": "app/a.php", "match": true, "source": "observed" },
+    { "glob": "app/*.php", "file": "app/x/a.php", "match": false, "source": "observed" },
+
+    { "glob": "q/?.php", "file": "q/a.php", "match": true, "source": "observed" },
+    { "glob": "q/?.php", "file": "q/ab.php", "match": false, "source": "observed" },
+
+    { "glob": "lib/*", "file": "lib/.env", "match": true, "source": "observed" },
+
+    { "glob": "docs/**", "file": "docs/a.md", "match": true, "source": "observed" },
+    { "glob": "docs/**", "file": "docs/a/b/c.md", "match": true, "source": "spec" },
+    { "glob": "docs/**", "file": "docsite/a.md", "match": false, "source": "spec" },
+
+    { "glob": "src/app/*.php", "file": "src/app/b.php", "match": true, "source": "observed" },
+    { "glob": "src/app/*.php", "file": "x/src/app/b.php", "match": false, "source": "observed" },
+
+    { "glob": "styles/[ab].css", "file": "styles/a.css", "match": true, "source": "observed" },
+    { "glob": "styles/[ab].css", "file": "styles/c.css", "match": false, "source": "spec" },
+
+    { "glob": "artisan", "file": "artisan", "match": true, "source": "spec" },
+    { "glob": "artisan", "file": "tools/artisan", "match": true, "source": "spec" },
+    { "glob": "artisan", "file": "artisan.php", "match": false, "source": "spec" }
+  ]
+}
