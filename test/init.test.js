@@ -28,6 +28,9 @@ test('init in an empty project leaves it in sync', () => {
     assert.match(fs.readFileSync(path.join(root, 'ppr/processes/write-spec/template.md'), 'utf8'), /^Status: \*\*draft\*\*/m);
     assert.ok(!fs.existsSync(path.join(root, 'ppr/progress/_template.md')));
     assert.match(fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8'), /`write-spec`/);
+    // Every change starts from a spec, so an agent with no session behind it
+    // can tell where the work stands.
+    assert.match(fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8'), /A spec before any change/);
 });
 
 test('init keeps what exists and appends to an existing AGENTS.md', () => {

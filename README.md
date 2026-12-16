@@ -9,7 +9,9 @@ generated from it; a check that fails when anything drifts.
 - **Processes** (`ppr/processes/*/SKILL.md`) — how we do something that
   repeats; read as skills by every agent.
 - **Progress** (`ppr/progress/*.md`, with `Status:`) — one piece of work with
-  an end; listed until it moves to `done/`.
+  an end; opened before any change, however small, so an agent with no
+  session behind it knows where the work stands; listed until it moves to
+  `done/`.
 
 `AGENTS.md` keeps what applies always, plus a generated map to the rest. The
 format is in [SPEC.md](SPEC.md); `examples/demo` is a project that uses it.
@@ -20,10 +22,10 @@ Node 20 or later. On npm as `@alekop/ppr`; the command is `ppr`.
 
 ```sh
 cd your-project
-npx --yes @alekop/ppr@0.5.0 init --agents claude,codex,antigravity
-npx --yes @alekop/ppr@0.5.0 sync     # after any change under ppr/
-npx --yes @alekop/ppr@0.5.0 check    # in the test suite or CI: exit 1 on drift
-npx --yes @alekop/ppr@0.5.0 match "app/**/*.php"   # which files a glob covers
+npx --yes @alekop/ppr@0.6.0 init --agents claude,codex,antigravity
+npx --yes @alekop/ppr@0.6.0 sync     # after any change under ppr/
+npx --yes @alekop/ppr@0.6.0 check    # in the test suite or CI: exit 1 on drift
+npx --yes @alekop/ppr@0.6.0 match "app/**/*.php"   # which files a glob covers
 ```
 
 `init` writes that pinned command into `ppr/config.json` (`command`), and every

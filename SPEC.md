@@ -1,6 +1,6 @@
 # PPR — the format
 
-Version 0.4 · 2026-12-15
+Version 0.6 · 2026-12-16
 
 PPR keeps a repository's guidance for coding agents in one place, `ppr/`,
 sorted by **what makes an agent read it**, and derives every agent's own
@@ -14,7 +14,7 @@ suite in `conformance/` (§12).
 |---|---|---|---|
 | **Rules** | how the code *is* | a file it covers is touched | `ppr/rules/<name>.md` |
 | **Processes** | how we *do* something that repeats | that thing is about to be done | `ppr/processes/<name>/SKILL.md` |
-| **Progress** | one piece of work with an end | someone asks to work on it | `ppr/progress/<name>.md` |
+| **Progress** | one piece of work with an end | before any change: found, or opened if none covers it | `ppr/progress/<name>.md` |
 
 What applies everywhere, always, is neither: it is a short line in
 `AGENTS.md`, which every agent reads at the start of every session.
