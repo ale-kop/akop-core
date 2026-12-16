@@ -87,7 +87,8 @@ export function init({ root, agents, log }) {
     create('ppr/config.json', `${JSON.stringify({ command, rule_targets: targets, links }, null, 4)}\n`);
     create('ppr/rules/.gitkeep', '');
     create('ppr/processes/maintain-ppr/SKILL.md', template('maintain-ppr/SKILL.md'));
-    create('ppr/progress/_template.md', template('_template.md'));
+    create('ppr/processes/write-spec/SKILL.md', template('write-spec/SKILL.md'));
+    create('ppr/processes/write-spec/template.md', template('write-spec/template.md'));
     create('ppr/progress/done/.gitkeep', '');
 
     const agentsFile = path.join(root, 'AGENTS.md');

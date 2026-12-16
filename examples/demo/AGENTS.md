@@ -19,9 +19,12 @@ One fact, one home. Never copy a rule into this file or into a generated file:
 edit the canonical file under `ppr/` and run the sync (`npx ppr sync`). Keeping this
 structure right is itself a process: `ppr/processes/maintain-ppr/`.
 
-The map below is GENERATED from the files' own frontmatter. Before acting,
-find the lines that match what you are about to touch or do, and read those
-files first. Claude Code loads rules by itself; other agents must follow the map.
+**Code first.** Read the code a task touches before any rule: a rule holds what
+that code cannot say about itself, never a second description of it. Claude Code
+loads a rule by itself when a file it covers is read (not when one is created,
+so read one beside it first); other agents open, from the map below, the rules
+for the files they are about to change or create. The map is GENERATED from the
+files' own frontmatter.
 
 <!-- ppr:map:start -->
 ### Rules — read before touching these files
@@ -32,7 +35,7 @@ files first. Claude Code loads rules by itself; other agents must follow the map
 
 ### Processes — read before doing this
 
-`ppr/processes/<name>/SKILL.md`, loaded as skills by every agent here: `finish-spec`, `git-flow`, `maintain-ppr`.
+`ppr/processes/<name>/SKILL.md`, loaded as skills by every agent here: `finish-spec`, `git-flow`, `maintain-ppr`, `write-spec`.
 
 ### Progress — open work
 

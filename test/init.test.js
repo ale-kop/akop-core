@@ -21,6 +21,13 @@ test('init in an empty project leaves it in sync', () => {
     assert.equal(fs.readlinkSync(path.join(root, '.agents/skills')), '../ppr/processes');
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, 'ppr/config.json'), 'utf8')).rule_targets, ['antigravity']);
     assert.ok(fs.existsSync(path.join(root, '.gemini/settings.json')));
+
+    // A spec's template ships with the process that writes specs, where an
+    // agent finds it when it is about to write one.
+    assert.ok(fs.existsSync(path.join(root, 'ppr/processes/write-spec/SKILL.md')));
+    assert.match(fs.readFileSync(path.join(root, 'ppr/processes/write-spec/template.md'), 'utf8'), /^Status: \*\*draft\*\*/m);
+    assert.ok(!fs.existsSync(path.join(root, 'ppr/progress/_template.md')));
+    assert.match(fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8'), /`write-spec`/);
 });
 
 test('init keeps what exists and appends to an existing AGENTS.md', () => {
